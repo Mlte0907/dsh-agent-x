@@ -137,6 +137,9 @@
                   provider: spawn
                   toolName: delegate_executor
                   agentPreset: agentx-worker
+                  agentOptions:
+                    provider: mayi
+                    model: deepseek-v4.1-flash-1214
                   maxDepth: 1
               - id: tool-delegate-researcher
                 name: '@deepseek-ai/dsh-tool-subagent'
@@ -144,6 +147,9 @@
                   provider: spawn
                   toolName: delegate_researcher
                   agentPreset: agentx-research
+                  agentOptions:
+                    provider: colab-qwen
+                    model: Qwen/Qwen2.5-7B-Instruct
                   maxDepth: 1
               - id: tool-subagent
                 name: '@deepseek-ai/dsh-tool-subagent'
