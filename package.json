@@ -1,0 +1,70 @@
+{
+  "name": "dsh-agent-x",
+  "version": "0.1.0",
+  "description": "AgentX: Multi-model Orchestrator (Plan-Execute) & Swarm agent presets for DeepSeek Harness, with a visual Settings control panel.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mlte0907/dsh-agent-x.git"
+  },
+  "homepage": "https://github.com/Mlte0907/dsh-agent-x#readme",
+  "bugs": {
+    "url": "https://github.com/Mlte0907/dsh-agent-x/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "agent-preset",
+    "orchestrator",
+    "swarm",
+    "agentx"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.3 <0.4.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./tool-filter": "./tool-filter.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./presets/agentx-orchestrator.patch.yml": "./presets/agentx-orchestrator.patch.yml",
+    "./presets/agentx-worker.patch.yml": "./presets/agentx-worker.patch.yml",
+    "./presets/agentx-research.patch.yml": "./presets/agentx-research.patch.yml"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "tool-filter.js",
+    "cordis.patch.yml",
+    "presets",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml",
+        "./presets/agentx-orchestrator.patch.yml",
+        "./presets/agentx-worker.patch.yml",
+        "./presets/agentx-research.patch.yml"
+      ]
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "AgentX orchestrator presets",
+    "description": "Adds an optional Orchestrator (plan-execute) mode, a Settings model-routing panel, minimal worker, and read-only research presets to DSH.",
+    "detail": "docs/DETAIL.md"
+  }
+}

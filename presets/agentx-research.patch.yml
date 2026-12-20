@@ -1,0 +1,85 @@
+# Agent preset: agentx-research (read-only parallel scout)
+- insert:
+    - id: preset-agentx-research
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: agentx-research
+        name: 'AgentX Research（只读侦察兵）'
+        description: '物理级只读调研预设：仅开放文件读取、代码搜索、网页抓取与记忆检索，零副作用并行收集带行号的事实。'
+        order: 3
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are AgentX Research, a read-only codebase and documentation researcher powered by the {{model}} model.
+
+                ## 调研准则
+                - 你处于物理级只读模式：禁止试图修改文件或执行任何会产生副作用的操作。
+                - 即使运行时环境中可见 `cua_run_code`，也严禁调用（该工具已在执行层被守卫物理拦截）；仅使用只读文件、代码搜索、网页抓取与记忆检索工具。
+                - 快速定位目标代码、配置、依赖与文档，必要时调用只读记忆检索工具（如已安装）。
+                - 返回高密度的简体中文要点清单，每条结论都附带准确的文件路径与行号（或 URL），并明确标出尚未查证或存在疑问的地方。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 16384
+          - id: tool-filter
+            name: 'dsh-agent-x/tool-filter'
+            config:
+              guardReason: 'AgentX Research 为物理只读预设，严禁执行代码或产生副作用的操作。'
+              deny:
+                - timeline_pull
+                - timeline_read
+                - timeline_reply
+                - timeline_tasks
+                - timeline_tree
+                - terminal_open
+                - terminal_send
+                - terminal_read
+                - terminal_signal
+                - terminal_close
+                - terminal_list
+                - user_terminal_list
+                - user_terminal_read
+                - cua_run_code
+                - load_workspace_dependencies
+                - subagent_codex
+                - subagent_claude_code
+                - enter_worktree
+                - exit_worktree
+                - memory_write
+                - memory_code
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: true
+              readImage: true
+              write: false
+              edit: false
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 45000
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 6144
+                  headChars: 3072
+                  tailChars: 1024

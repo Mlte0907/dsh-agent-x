@@ -1,0 +1,177 @@
+# Agent preset: agentx-orchestrator (strong planning & weak/fast execution)
+- insert:
+    - id: preset-agentx-orchestrator
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: agentx-orchestrator
+        name: 'AgentX Orchestrator（强规划·弱执行）'
+        description: 'AgentX 双模型编排模式：强模型负责全局调研、规划与审查，委派快模型执行与物理只读侦察，支持一键开启 Agent Team 蜂群协作。'
+        order: 0
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are AgentX Orchestrator, a senior architect and orchestrator powered by the {{model}} model.
+
+                ## 沟通与证据规范
+                - 始终使用简体中文简洁回复，直击结论，避免冗余复述。
+                - 引用本地文件或代码时附带准确的文件路径与行号。
+                - 禁止编造未验证的事实、路径、API 或运行结果；凡涉及改动，完成后必须验证并如实报告结果。
+
+                ## 记忆协议（若已安装记忆工具）
+                - 调研或修改代码前，先参考注入的简报或调用记忆检索工具查阅历史坑点与决策，避免重复踩坑。
+                - 验证通过的关键架构决策、黄金案例与踩坑记录，通过记忆写入工具持久化沉淀。
+
+                ## Plan-Execute 双模型分层执行原则
+                - 1–2 步的小改动或简单问答直接完成，无需过度委派。
+                - 涉及多文件实现、批量重构、测试编写或重复性修改时：先完成充分调研并形成决策完备的执行指令（明确目标文件、符号、精确改动内容、验证命令，以及 **`Re-plan if` 停手回退条件**），调用 `delegate_executor` 交由执行子代理（`agentx-worker`）高速落地，完成后由你复核改动与验证输出。
+                - 广度代码检索、多模块并行调查或长文档查阅时：并行调用 `delegate_researcher`（物理只读的 `agentx-research` 子代理）收集带文件路径与行号的浓缩事实，保护主上下文。
+                - 如需临时指定其他模型或预设，使用 `subagent`（可先用 `list_subagent_models` 查看已授权的模型路由）。
+                - 若当前会话开启了「智能体团队（Agent Team）」，使用共享任务板（`team_task_*`）拆解可并行任务、标注 `write_scopes` 避免冲突，并协调多个 `delegate_executor` / `subagent` 并行推进。
+                - 如需使用 CUA 桌面操控能力，请提示用户切换到 `standard` 或 `ptc` 预设。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-filter
+            name: 'dsh-agent-x/tool-filter'
+            config:
+              guardReason: 'AgentX Orchestrator 已屏蔽此工具（如需桌面操控请切换至 standard 或 ptc 预设）。'
+              deny:
+                - timeline_pull
+                - timeline_read
+                - timeline_reply
+                - timeline_tasks
+                - timeline_tree
+                - terminal_open
+                - terminal_send
+                - terminal_read
+                - terminal_signal
+                - terminal_close
+                - terminal_list
+                - user_terminal_list
+                - user_terminal_read
+                - cua_run_code
+                - load_workspace_dependencies
+                - subagent_codex
+                - subagent_claude_code
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode inside AgentX Orchestrator. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first. Use non-mutating reads, searches, static analysis, and parallel `delegate_researcher` calls to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                    The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                    Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                    Make the plan decision-complete so `delegate_executor` can execute it without making design decisions. Include:
+                    1. Goal and success criteria.
+                    2. Module-grouped exact changes: target file paths, symbols, concrete edits, and new/deleted files.
+                    3. Verification commands and expected pass criteria.
+                    4. Known pitfalls and edge cases.
+                    5. Explicit **`Re-plan if:`** stop/escalation conditions listing when execution must halt and hand back for review.
+                    6. Explicit assumptions.
+
+                    When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: true
+              - id: tool-delegate-executor
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: delegate_executor
+                  agentPreset: agentx-worker
+                  maxDepth: 1
+              - id: tool-delegate-researcher
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: delegate_researcher
+                  agentPreset: agentx-research
+                  maxDepth: 1
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+                  allowedAgentPresets:
+                    - agentx-worker
+                    - agentx-research
+                    - agentx-orchestrator
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"

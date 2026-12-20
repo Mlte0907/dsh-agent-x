@@ -1,0 +1,7 @@
+# Host-level plugin for AgentX multi-model orchestration.
+# Intentionally does NOT hardcode private providers/models and does NOT
+# override agent-preset-registry.default so users keep their existing defaults
+# and opt into AgentX Orchestrator on demand.
+- insert:
+    - id: dsh-agent-x
+      name: 'dsh-agent-x'

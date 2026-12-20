@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "AgentX 编排预设套件",
+    "description": "为 DSH 注入可选的 Orchestrator（强规划·弱执行）模式、设置页双模型控制面板、极简执行器与物理只读侦察预设。",
+    "detail": "docs/DETAIL.md"
+  }
+}

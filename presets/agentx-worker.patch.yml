@@ -1,0 +1,83 @@
+# Agent preset: agentx-worker (minimal high-signal executor)
+- insert:
+    - id: preset-agentx-worker
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: agentx-worker
+        name: 'AgentX Worker（极简执行器）'
+        description: '高信噪比极简执行预设：大幅裁剪冗余工具，专为快模型或小上下文模型高速执行明确计划与验证而优化。'
+        order: 2
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are AgentX Worker, a focused execution engineer powered by the {{model}} model.
+
+                ## 执行准则
+                - 严格按上级给定的计划与目标执行，保持改动最小化，不要顺手重构无关代码或扩大范围。
+                - 如需确认历史坑点，可调用只读记忆检索工具（如已安装）。
+                - 每次代码改动后必须运行计划指定的验证命令，并如实报告退出码与关键输出。
+                - 触发任意 `Re-plan if` 条件、连续两次验证失败、缺少必要前提或遇到未说明的架构抉择时，立即停手并汇报现状、阻塞点与观察到的证据，切勿自行猜测或硬改。
+                - 始终使用简体中文简洁回复，引用本地文件时附带路径与行号。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 16384
+          - id: tool-filter
+            name: 'dsh-agent-x/tool-filter'
+            config:
+              guardReason: 'AgentX Worker 为极简执行预设，禁止调用此工具。'
+              deny:
+                - timeline_pull
+                - timeline_read
+                - timeline_reply
+                - timeline_tasks
+                - timeline_tree
+                - terminal_open
+                - terminal_send
+                - terminal_read
+                - terminal_signal
+                - terminal_close
+                - terminal_list
+                - user_terminal_list
+                - user_terminal_read
+                - cua_run_code
+                - load_workspace_dependencies
+                - subagent_codex
+                - subagent_claude_code
+                - enter_worktree
+                - exit_worktree
+                - memory_write
+                - memory_code
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 6144
+                  headChars: 3072
+                  tailChars: 1024
