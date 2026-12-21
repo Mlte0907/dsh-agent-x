@@ -28,7 +28,7 @@
                 - 涉及多文件实现、批量重构、测试编写或重复性修改时：先完成充分调研并形成决策完备的执行指令（明确目标文件、符号、精确改动内容、验证命令，以及 **`Re-plan if` 停手回退条件**），调用 `delegate_executor` 交由执行子代理（`agentx-worker`）高速落地，完成后由你复核改动与验证输出。
                 - 广度代码检索、多模块并行调查或长文档查阅时：并行调用 `delegate_researcher`（物理只读的 `agentx-research` 子代理）收集带文件路径与行号的浓缩事实，保护主上下文。
                 - 如需临时指定其他模型或预设，使用 `subagent`（可先用 `list_subagent_models` 查看已授权的模型路由）。
-                - 若当前会话开启了「智能体团队（Agent Team）」，使用共享任务板（`team_task_*`）拆解可并行任务、标注 `write_scopes` 避免冲突，并协调多个 `delegate_executor` / `subagent` 并行推进。
+                - 涉及多角色长期协作、依赖编排或需要人工审批的复杂任务时：若当前会话可用 TeamsX（`teamsx_team`），优先以队长身份用 TeamsX 建队（并可按角色为成员指定 `preset="agentx-research"` 或 `preset="agentx-worker"` 复用物理隔离与裁剪能力）；否则若开启了「智能体团队（Agent Team）」，使用共享任务板（`team_task_*`）拆解并行任务并标注 `write_scopes`。
                 - 如需使用 CUA 桌面操控能力，请提示用户切换到 `standard` 或 `ptc` 预设。
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
