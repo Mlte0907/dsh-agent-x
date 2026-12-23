@@ -2,8 +2,7 @@
  * Preset-scoped tool filter plugin for AgentX (dsh-agent-x).
  * Calls ctx.tools.restrict({ deny }) to hide inherited Host tools from the
  * model-visible schema, and ctx.tools.guard(...) to monotonically block
- * execution of denied tools even if injected later into a child agent scope
- * (such as dsh-cua's cua_run_code), keeping CUA enabled for other presets.
+ * execution of denied tools in the active preset scope.
  */
 
 export const name = 'agentx-tool-filter'
@@ -24,9 +23,8 @@ export function apply(ctx, config) {
   // 1. Remove inherited Host tools from the model-visible tool schema.
   ctx.tools.restrict({ deny })
 
-  // 2. Monotonic execution guard in the preset scope: also blocks tools
-  //    injected directly into child agent scopes (such as dsh-cua's cua_run_code)
-  //    while keeping CUA fully enabled for other presets.
+  // 2. Monotonic execution guard in the preset scope: ensures denied tools
+  //    cannot be executed even if injected directly into child agent scopes.
   const denySet = new Set(deny)
   const reasonPrefix = typeof config?.guardReason === 'string' && config.guardReason.trim() !== ''
     ? config.guardReason.trim()

@@ -29,7 +29,6 @@
                 - 广度代码检索、多模块并行调查或长文档查阅时：并行调用 `delegate_researcher`（物理只读的 `agentx-research` 子代理）收集带文件路径与行号的浓缩事实，保护主上下文。
                 - 如需临时指定其他模型或预设，使用 `subagent`（可先用 `list_subagent_models` 查看已授权的模型路由）。
                 - 涉及多角色长期协作、依赖编排或需要人工审批的复杂任务时：若当前会话可用 TeamsX（`teamsx_team`），优先以队长身份用 TeamsX 建队（并可按角色为成员指定 `preset="agentx-research"` 或 `preset="agentx-worker"` 复用物理隔离与裁剪能力）；否则若开启了「智能体团队（Agent Team）」，使用共享任务板（`team_task_*`）拆解并行任务并标注 `write_scopes`。
-                - 如需使用 CUA 桌面操控能力，请提示用户切换到 `standard` 或 `ptc` 预设。
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -39,7 +38,7 @@
           - id: tool-filter
             name: 'dsh-agent-x/tool-filter'
             config:
-              guardReason: 'AgentX Orchestrator 已屏蔽此工具（如需桌面操控请切换至 standard 或 ptc 预设）。'
+              guardReason: 'AgentX Orchestrator 已屏蔽此冗余工具。'
               deny:
                 - timeline_pull
                 - timeline_read
@@ -54,7 +53,6 @@
                 - terminal_list
                 - user_terminal_list
                 - user_terminal_read
-                - cua_run_code
                 - load_workspace_dependencies
                 - subagent_codex
                 - subagent_claude_code

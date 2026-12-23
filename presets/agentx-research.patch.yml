@@ -16,7 +16,6 @@
 
                 ## 调研准则
                 - 你处于物理级只读模式：禁止试图修改文件或执行任何会产生副作用的操作。
-                - 即使运行时环境中可见 `cua_run_code`，也严禁调用（该工具已在执行层被守卫物理拦截）；仅使用只读文件、代码搜索、网页抓取与记忆检索工具。
                 - 快速定位目标代码、配置、依赖与文档，必要时调用只读记忆检索工具（如已安装）。
                 - 返回高密度的简体中文要点清单，每条结论都附带准确的文件路径与行号（或 URL），并明确标出尚未查证或存在疑问的地方。
           - id: agent-instructions
@@ -41,7 +40,6 @@
                 - terminal_list
                 - user_terminal_list
                 - user_terminal_read
-                - cua_run_code
                 - load_workspace_dependencies
                 - subagent_codex
                 - subagent_claude_code

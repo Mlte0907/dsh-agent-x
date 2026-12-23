@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-x",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "AgentX: Multi-model Orchestrator (Plan-Execute) & Swarm agent presets for DeepSeek Harness, with a visual Settings control panel.",
   "license": "MIT",
   "type": "module",
@@ -23,7 +23,7 @@
     "agentx"
   ],
   "engines": {
-    "dsh": ">=0.3.0-rc.3 <0.4.0-0"
+    "dsh": ">=0.3.0-rc.3 <0.5.0-0"
   },
   "exports": {
     ".": "./index.js",

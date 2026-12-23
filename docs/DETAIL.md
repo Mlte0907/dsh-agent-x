@@ -5,20 +5,20 @@
 ## 包含的三个预设
 
 - **`agentx-orchestrator`（AgentX Orchestrator · 强规划·弱执行）**
-  主协调预设，推荐搭配强推理模型使用。内置强化版 Plan Mode（强制要求 `Re-plan if` 停手条件）、专用 `delegate_executor`（派发给 `agentx-worker`）、`delegate_researcher`（派发给 `agentx-research`）及通用 `subagent`（支持动态选模型），同时屏蔽 `timeline_*`、`terminal_*`、`cua_run_code` 等低频/重型工具。
+  主协调预设，推荐搭配强推理模型使用。内置强化版 Plan Mode（强制要求 `Re-plan if` 停手条件）、专用 `delegate_executor`（派发给 `agentx-worker`）、`delegate_researcher`（派发给 `agentx-research`）及通用 `subagent`（支持动态选模型），同时屏蔽 `timeline_*`、`terminal_*` 等低频/重型工具，保留 `cua_run_code`。
 - **`agentx-worker`（AgentX Worker · 极简执行器）**
   精简执行预设，仅保留 `bash`/`pwsh`、`fs`、`fs-search`、`jobs` 与只读记忆检索，并将 `tool-result-pruner` 收紧至 `6144` 字符，适合快模型或小上下文模型高速执行明确计划并跑验证。
 - **`agentx-research`（AgentX Research · 只读侦察兵）**
-  物理级只读调研预设，关闭 `write`/`edit`/`applyPatch`、不挂载 `bash`，并通过执行层守卫彻底拦截 `cua_run_code`，仅开放读取、代码搜索、网页抓取与只读记忆检索。
+  只读调研预设，关闭 `write`/`edit`/`applyPatch`、不挂载 `bash`，仅开放读取、代码搜索、网页抓取与只读记忆检索（保留 `cua_run_code`）。
 
 ## 设置控制面板与状态指示
 
 - **设置 → AgentX 编排**：查看三个预设的健康状态与当前默认模式，通过下拉菜单可视化分配 **规划模型（Planner）**、**执行模型（Executor）** 与 **调研模型（Researcher）**，留空则自动继承主会话模型。
 - **输入框状态胶囊**：在对话输入框下方紧凑显示当前 `AgentX · 规划 → 执行 · 调研` 路由摘要。
 
-## 保留全局 CUA + 物理级拦截
+## 工具裁剪与 CUA 保留
 
-`tool-filter.js` 同时注册 `ctx.tools.restrict({ deny })`（隐藏继承工具）与 `ctx.tools.guard(...)`（单调执行守卫），在保留全局 CUA 给 `standard` / `ptc` 等预设的同时，彻底拦截子 Scope 后续注入的 `cua_run_code`。
+`tool-filter.js` 同时注册 `ctx.tools.restrict({ deny })`（隐藏继承工具）与 `ctx.tools.guard(...)`（单调执行守卫），屏蔽 `timeline_*`、`terminal_*` 等冗余工具；三个预设均**不屏蔽 `cua_run_code`**，完整保留 CUA 桌面操控能力。
 
 ## 蜂群协作（Agent Team）
 

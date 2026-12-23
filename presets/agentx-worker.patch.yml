@@ -42,7 +42,6 @@
                 - terminal_list
                 - user_terminal_list
                 - user_terminal_read
-                - cua_run_code
                 - load_workspace_dependencies
                 - subagent_codex
                 - subagent_claude_code
